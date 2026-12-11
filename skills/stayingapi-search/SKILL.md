@@ -88,7 +88,7 @@ import { StayingApiClient } from '@stayingapi/sdk';
 const scout = new StayingApiClient({ apiKey: process.env.STAYINGAPI_KEY });
 // Auto-polls a live 202 to completion — you get the finished { data, meta }.
 const { data } = await scout.search({ location: 'Split, HR', platforms: ['airbnb', 'booking'], limit: 5 });
-const compare = await scout.priceCompare({ name: 'Hotel X Sibenik', location: 'Sibenik, HR', checkIn: '2026-07-13', checkOut: '2026-07-20' });
+const compare = await scout.priceCompare({ name: 'D-Resort Sibenik', location: 'Sibenik, HR', checkIn: '2027-07-13', checkOut: '2027-07-20' });
 console.log(compare.data.min, compare.data.median);
 ```
 
