@@ -30,13 +30,15 @@ tools — no API key pasted into the agent.
 - `get_listing` — full detail for one listing (amenities, photos, host, ratings).
 - `get_price` — a real price quote for one listing for specific dates + occupancy.
 - `compare_prices` — compare one property across OTAs with computed min + median.
-- `get_reviews` — normalized, paginated reviews for one listing on one platform.
+- `get_reviews` — normalized reviews for one listing on one platform (one page).
 - `get_job` — poll status + fetch results of an async scrape job (costs 0).
 
 ## Async behavior
 The tools share the same async contract as REST: a live call that has to scrape returns
 a pending job; the agent (or the tool layer) polls `get_job` with the returned `jobId`
-until it completes, and the result payload arrives under `data.result`. Sandbox and
+until it reaches a terminal state, and the result payload arrives under `data.result`. A job can
+terminate as `failed` as well as `completed` — if it does, stop polling and report
+`data.error`; do not keep polling a failed job. Sandbox and
 cache hits return immediately.
 
 ## Credits & limits

@@ -65,7 +65,7 @@
     {
       "name": "stayingapi-cheapest-link-resolver",
       "path": "skills/stayingapi-cheapest-link-resolver",
-      "description": "Resolve a property + dates to the single cheapest bookable link (with price and OTA) as clean JSON — for a concierge bot, a \"book now\" button, or an internal tool. Powered by the StayingAPI REST API / MCP server."
+      "description": "Resolve a property + dates to the single cheapest booking link (with price and OTA) as clean JSON, for a concierge bot, a \"book now\" button, or an internal tool. Powered by the StayingAPI REST API / MCP server."
     },
     {
       "name": "stayingapi-event-radar",

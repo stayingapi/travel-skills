@@ -32,10 +32,18 @@ A missing/invalid key returns `401 authentication_error` (never billed).
   { "data": { "jobId": "job_…", "status": "pending", "pollUrl": "/v1/jobs/job_…", "estimatedSeconds": 25 },
     "meta": { "requestId": "req_…", "creditsCharged": 0, "platforms": ["airbnb"] } }
   ```
-  Poll `GET /v1/jobs/{jobId}` (free) until `data.status` is `completed`, then read the
-  payload from **`data.result`** (NOT `data`). Jobs can take several minutes; honour the
-  `Retry-After` header on each poll. On a failed job `data.status` is `failed` with an
-  `error` and 0 credits.
+  Poll `GET /v1/jobs/{jobId}` (free) until `data.status` is TERMINAL — `completed` **or**
+  `failed`. On `completed`, read the payload from **`data.result`** (NOT `data`) — `data`
+  itself is just `{jobId, result, status}`. Jobs can take several minutes; honour the
+  `Retry-After` header on each poll, back off, and cap your attempts — a tight loop hits
+  `429 rate_limit_exceeded` (120 req/min).
+- On a **failed** job HTTP is still **200**: `data.status` is `failed` and the failure is nested
+  at `data.error` (`code`, `type`, `message`, `retryable`), with 0 credits charged. Detect it
+  via `data.status`, not a top-level `error`. `meta` then carries only
+  `{requestId, creditsCharged, platforms}` — do **not** read `partial`/`platformResults`/`warnings`
+  on a failed job.
+- A `completed` job can still return an **empty** `data.result: []`; the reason is in
+  `meta.warnings[]` (e.g. `no_results`), and empty results charge 0.
 - Prefer the SDK (section 6) — it auto-polls, so you always get the synchronous shape.
 
 ## 3. Endpoints
@@ -43,9 +51,9 @@ All under `https://api.stayingapi.com/v1`. Credit costs are per-endpoint and liv
 https://api.stayingapi.com/openapi.json + https://stayingapi.com/pricing.
 
 - `GET /v1/search` → `Property[]`. Cross-platform discovery. Key params:
-  `location` (required, e.g. "Split, HR" or "lat,lng"), `checkIn`/`checkOut`
+  `location` (required, a place name, e.g. "Split, Croatia"; coordinates are not accepted), `checkIn`/`checkOut`
   (YYYY-MM-DD), `adults`, `children`, `platforms` (csv of airbnb,booking,vrbo,google),
-  `limit` (1–100), `cursor`. Cursor-paginated on synchronous results.
+  `limit` (1–40 per platform). One page per call; search does not paginate.
 - `GET /v1/price-compare` → `PriceCompare`. Flagship: compare one property across OTAs
   with StayingAPI-computed `min` and `median`. Params: `name` or `googleHotelId` (one
   of), `location`, `checkIn`, `checkOut`.
@@ -58,10 +66,10 @@ https://api.stayingapi.com/openapi.json + https://stayingapi.com/pricing.
 - `GET /v1/availability` → `Availability[]`. Day-by-day for a known listing over a
   window. Params: `platform`, `listingId` (or `listingIds[]`/`url`), `startDate`,
   `endDate`.
-- `GET /v1/reviews` → `Review[]`. Normalized, paginated reviews. Params: `platform`,
-  `listingId` (or `url`), `limit`, `cursor`.
-- `GET /v1/account` → `Account`. Your plan, credit balance, key env and rate limit.
-  **Synchronous, free.** Read `data.credits.balance` to check your balance from code.
+- `GET /v1/reviews` → `Review[]`. Normalized reviews, one page per call. Params: `platform`,
+  `listingId` (or `url`), `limit` (1–100).
+- `GET /v1/account` → `Account`. Your plan, available credits, held credits, key env and rate limit.
+  **Synchronous, free.** Read `data.credits.available` to check spendable credits from code.
 
 ## 4. Response envelope
 Success: `{ "data": <payload>, "meta": { requestId, platforms, cached, partial,
@@ -87,14 +95,14 @@ npm install @stayingapi/sdk
 import { StayingApiClient } from '@stayingapi/sdk';
 const scout = new StayingApiClient({ apiKey: process.env.STAYINGAPI_KEY });
 // Auto-polls a live 202 to completion — you get the finished { data, meta }.
-const { data } = await scout.search({ location: 'Split, HR', platforms: ['airbnb', 'booking'], limit: 5 });
+const { data } = await scout.search({ location: 'Split, Croatia', platforms: ['airbnb', 'booking'], limit: 5 });
 const compare = await scout.priceCompare({ name: 'D-Resort Sibenik', location: 'Sibenik, HR', checkIn: '2027-07-13', checkOut: '2027-07-20' });
 console.log(compare.data.min, compare.data.median);
 ```
 
 ## 7. Try it now (sandbox — free, synchronous)
 ```bash
-curl -sS "https://api.stayingapi.com/v1/search?location=Split,HR&platforms=airbnb,booking&limit=5" \
+curl -sS "https://api.stayingapi.com/v1/search?location=Split%2C%20Croatia&platforms=airbnb,booking&limit=5" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"   # stay_test_ key → HTTP 200, data[] directly
 ```
 Read the returned `data[]` (each item is a normalized Property) and `meta.platforms`.
