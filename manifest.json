@@ -76,6 +76,11 @@
       "name": "stayingapi-portfolio-feed",
       "path": "skills/stayingapi-portfolio-feed",
       "description": "A daily digest across a saved set of listings — price, rating and recent reviews per listing in one report. Powered by the StayingAPI REST API / MCP server."
+    },
+    {
+      "name": "stayingapi-rate-recommender",
+      "path": "skills/stayingapi-rate-recommender",
+      "description": "Every morning, price your competitors on Booking.com and Airbnb and get a suggested rate for each of the next 14 nights, with the reason, in Google Sheets and Slack. Powered by the StayingAPI REST API / MCP server."
     }
   ]
 }

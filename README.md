@@ -24,6 +24,7 @@ Portable **SKILL.md** agent skills for accommodation data across Airbnb, Booking
 - **[stayingapi-cheapest-link-resolver](skills/stayingapi-cheapest-link-resolver/SKILL.md)** — Resolve a property + dates to the single cheapest booking link (with price and OTA) as clean JSON, for a concierge bot, a "book now" button, or an internal tool. Powered by the StayingAPI REST API / MCP server.
 - **[stayingapi-event-radar](skills/stayingapi-event-radar/SKILL.md)** — Watch supply and prices around an event or peak date-window in a city and get alerted when demand tightens. Powered by the StayingAPI REST API / MCP server.
 - **[stayingapi-portfolio-feed](skills/stayingapi-portfolio-feed/SKILL.md)** — A daily digest across a saved set of listings — price, rating and recent reviews per listing in one report. Powered by the StayingAPI REST API / MCP server.
+- **[stayingapi-rate-recommender](skills/stayingapi-rate-recommender/SKILL.md)** — Every morning, price your competitors on Booking.com and Airbnb and get a suggested rate for each of the next 14 nights, with the reason, in Google Sheets and Slack. Powered by the StayingAPI REST API / MCP server.
 
 ## Install
 
