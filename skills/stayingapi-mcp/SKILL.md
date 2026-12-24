@@ -16,13 +16,17 @@ tools — no API key pasted into the agent.
   credit balance.
 - OAuth protected-resource metadata (RFC 9728): https://mcp.stayingapi.com/.well-known/oauth-protected-resource
 
-## Connect (Claude.ai / Claude Desktop / Claude Code)
+## Connect
+Claude (claude.ai or Claude Desktop):
 1. Open your agent's connector settings and **add a custom connector** (MCP server).
 2. Use the URL `https://mcp.stayingapi.com/mcp`.
 3. Complete the **OAuth** prompt in the browser popup — this links the connector to your
    StayingAPI account. (First-time users: create an account and verify email first; a
    sandbox account works for evaluation. See https://stayingapi.com/docs/mcp.)
 4. The seven tools below become available to the agent.
+
+Claude Code: `claude mcp add --transport http stayingapi https://mcp.stayingapi.com/mcp`, then `/mcp` to sign in.
+Cursor: `~/.cursor/mcp.json` with `{"mcpServers":{"stayingapi":{"url":"https://mcp.stayingapi.com/mcp"}}}`.
 
 ## The seven read-only tools
 - `search_stays` — search stays across platforms by location, dates, occupancy, filters.
